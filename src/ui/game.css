@@ -1,0 +1,31 @@
+.title-screen,.end-screen{
+  position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:13px;
+  background:var(--color-background);color:var(--color-panel);text-align:center;
+}
+.title-screen h1{font-size:calc(var(--font-size-title)*0.8);line-height:1;margin:0;}
+.title-screen p{margin:0}
+.burger-logo{font-size:calc(var(--font-size-title)*0.78);line-height:1;}
+.title-screen .small{font-size:var(--font-size-small)}
+.title-screen .button-go{min-width:300px;min-height:94px}
+.title-screen .best,.title-screen .bank{color:var(--color-highlight);font-weight:600;font-size:var(--font-size-small)}
+.title-screen .warning{max-width:1080px;color:var(--color-highlight)}
+.end-screen .panel{min-width:760px;gap:15px}
+.end-score{display:flex;align-items:center;gap:18px;font-size:var(--font-size-title);font-weight:700;line-height:1}
+.end-score .icon{color:color-mix(in srgb,var(--color-highlight),var(--color-ink) 12%)}
+.kitchen-hud{position:absolute;inset:0}
+.hud{position:absolute;inset:24px 132px auto 24px;display:flex;align-items:center;gap:22px;color:var(--color-panel)}
+.hud .progress{max-width:390px;flex:1}
+.hud .clock{font-size:var(--font-size-small);min-width:75px;text-align:center}
+.ticket{position:absolute;top:106px;left:275px;width:730px;height:56px;display:flex;align-items:center;gap:18px;color:var(--color-panel)}
+.ticket p{margin:0}
+.ticket-label{font-size:var(--font-size-small);color:var(--color-highlight)}
+.ticket-recipe{font-size:calc(var(--font-size-body)*0.93);white-space:nowrap}
+.ticket .progress{flex:1}
+.stations{position:absolute;top:314px;left:66px;right:66px;display:grid;grid-template-columns:repeat(4,1fr);gap:62px}
+.stations .button{min-height:80px;padding:0 8px;font-size:calc(var(--font-size-button)*0.82);white-space:nowrap}
+.controls{position:absolute;bottom:14px;left:24px;right:24px;display:flex;align-items:center;gap:25px;color:var(--color-panel)}
+.controls .joystick{width:132px;height:132px;flex:none}
+.controls .messages{flex:1;min-width:0;display:grid;gap:6px}
+.controls p{margin:0;font-size:var(--font-size-small)}
+.controls .feedback{color:var(--color-highlight);font-size:var(--font-size-body)}
+.controls .button-go{min-width:218px;min-height:100px;font-size:calc(var(--font-size-button)*0.9)}
