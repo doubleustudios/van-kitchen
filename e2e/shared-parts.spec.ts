@@ -220,6 +220,8 @@ test.describe('reading aloud', () => {
     expect(await spoken(page)).toContain(game.scoreWords(game.winningScore));
 
     await named(page, words.leave).click();
+    await expect(named(page,words.play)).toBeVisible();
+    await settled(page);
     expect(await spoken(page)).toContain('(stopped)');
   });
 

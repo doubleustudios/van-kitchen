@@ -31,6 +31,7 @@ test('can complete a real order with only a mouse, then restart', async ({page,s
 });
 
 test('all recipes work, correct orders pay, upgrades persist',async({page,site})=>{
+  test.setTimeout(120_000); // one 90-second shift plus results/reload; in-game deadline unchanged.
   await openAndPlay(page,site);
   for(let i=0;i<3;i++){await mouseBurger(page,i);await expect.poll(async()=>(await round(page)).score).toBe(i+1);}
   await mouseBurger(page);

@@ -17,7 +17,7 @@ export class PlayScene extends Phaser.Scene {
   private chef!:Phaser.GameObjects.Container;
   private food!:Phaser.GameObjects.Graphics;
   private grillArt!:Phaser.GameObjects.Graphics;
-  private keys!: Record<'LEFT'|'RIGHT'|'UP'|'DOWN'|'A'|'D'|'W'|'S'|'E',Phaser.Input.Keyboard.Key>;
+  private keys!: Record<'LEFT'|'RIGHT'|'UP'|'DOWN'|'A'|'D'|'W'|'S',Phaser.Input.Keyboard.Key>;
   private target:Station|null=null;
   private stick={x:0,y:0};
   private lastCarry='';
@@ -34,10 +34,17 @@ export class PlayScene extends Phaser.Scene {
     this.grillArt=this.add.graphics();
     this.food=this.add.graphics();
     this.chef=this.drawChef();
-    this.keys=this.input.keyboard!.addKeys('LEFT,RIGHT,UP,DOWN,A,D,W,S,E',false) as typeof this.keys;
+    this.keys=this.input.keyboard!.addKeys('LEFT,RIGHT,UP,DOWN,A,D,W,S',false) as typeof this.keys;
+    // React to the key event itself. A quick tap can start and end between
+    // rendered frames on a busy browser, so polling JustDown can miss it.
+    const onUseKey = (event: KeyboardEvent) => {
+      if (!event.repeat && event.key.toLowerCase()==='e') this.useNearest();
+    };
+    window.addEventListener('keydown',onUseKey);
     this.events.on(Phaser.Scenes.Events.PAUSE,this.letGo,this);
     this.game.events.on(Phaser.Core.Events.BLUR,this.letGo,this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
+      window.removeEventListener('keydown',onUseKey);
       this.events.off(Phaser.Scenes.Events.PAUSE,this.letGo,this);
       this.game.events.off(Phaser.Core.Events.BLUR,this.letGo,this);
     });
@@ -68,7 +75,6 @@ export class PlayScene extends Phaser.Scene {
         const chosen=this.target;this.target=null;this.round={...this.round,playerX:p.x,playerY:p.y};this.use(chosen);x=0;y=0;
       }else {x=dx/d;y=dy/d;}
     }
-    if(Phaser.Input.Keyboard.JustDown(this.keys.E))this.useNearest();
     this.round=stepRound(this.round,x,y,elapsed,ms);
     this.chef.setPosition(this.round.playerX,this.round.playerY);
     this.paintFood();this.paintGrill();
