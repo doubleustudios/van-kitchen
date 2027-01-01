@@ -1,3 +1,4 @@
+import {artwork} from './assets/art.ts';
 import {gameConfig} from './game.config.ts';
 import {createKit} from './kit/kit.ts';
 import {keepOffline} from './kit/offline.ts';
@@ -22,6 +23,12 @@ const kit=createKit({config:gameConfig,theme,sounds,save:progressSave,
 });
 const {screens,dialogs,readAloud,save,sound}=kit;
 game=await createPhaserGame({stage:kit.stage,width:gameConfig.width,height:gameConfig.height,backgroundColor:theme.colors.background,renderer:'canvas',scenes:{[PLAY]:PlayScene}});
+// Decode the small art pack once, before starting a scene. Subsequent shifts
+// can start/pause synchronously and reuse the cached textures.
+await Promise.all(Object.entries(artwork).map(async ([key,url])=>{
+  const picture=new Image();picture.src=url;await picture.decode();
+  game!.textures.addImage(key,picture);
+}));
 const scene=()=>game!.scene.getScene(PLAY) as PlayScene;
 function showTitle(){
   screens.show(()=>{

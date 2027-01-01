@@ -24,8 +24,11 @@ test('starts with no network after its first run', async ({ page, site }) => {
   await expect(named(page, words.playAgain)).toBeVisible();
   await page.reload();
   await expect(page.getByText(words.best(game.winningScore))).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('font-family', /Fredoka/);
-  expect(await page.evaluate(() => document.fonts.check('32px "Fredoka Variable"'))).toBe(true);
+  await expect(page.locator('body')).toHaveCSS('font-family', /system-ui/);
+  // The new artwork must work on a cold offline reload, not just the cached JS.
+  await expect.poll(() => page.locator('.burger-logo').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const cachedArt = await page.evaluate(async () => (await (await caches.open((await caches.keys())[0]!)).keys()).filter(request=>request.url.endsWith('.webp')).length);
+  expect(cachedArt).toBeGreaterThanOrEqual(8);
 });
 
 /** A new version: different words, so a differently named script. */

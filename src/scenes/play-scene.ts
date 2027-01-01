@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { useGameUnits } from '../kit/phaser-game.ts';
 import { toPhaserColor } from '../kit/theme-css.ts';
 import { theme } from '../theme.ts';
+import { prefersReducedMotion } from '../kit/motion.ts';
 import { isOver, interact, nearest, POSITIONS, RULES, startRound, stepRound, type Round, type Station } from '../logic/kitchen.ts';
 export interface PlayEvents {
   onUpdate: (r:Round)=>void;
@@ -15,7 +16,10 @@ export class PlayScene extends Phaser.Scene {
   round:Round=startRound();
   private report!:PlayEvents;
   private chef!:Phaser.GameObjects.Container;
-  private food!:Phaser.GameObjects.Graphics;
+  private food!:Phaser.GameObjects.Image;
+  private chefArt!:Phaser.GameObjects.Image;
+  private grillFood!:Phaser.GameObjects.Image;
+  private reducedMotion=false;
   private grillArt!:Phaser.GameObjects.Graphics;
   private keys!: Record<'LEFT'|'RIGHT'|'UP'|'DOWN'|'A'|'D'|'W'|'S',Phaser.Input.Keyboard.Key>;
   private target:Station|null=null;
@@ -29,10 +33,12 @@ export class PlayScene extends Phaser.Scene {
   }
   create(){
     useGameUnits(this);
-    this.cameras.main.setBackgroundColor(c.floor);
+    this.cameras.main.setBackgroundColor(c.background);
+    this.reducedMotion=prefersReducedMotion();
     this.drawKitchen();
     this.grillArt=this.add.graphics();
-    this.food=this.add.graphics();
+    this.grillFood=this.add.image(490,280,'raw').setVisible(false);
+    this.food=this.add.image(43,-5,'raw').setVisible(false);
     this.chef=this.drawChef();
     this.keys=this.input.keyboard!.addKeys('LEFT,RIGHT,UP,DOWN,A,D,W,S',false) as typeof this.keys;
     // React to the key event itself. A quick tap can start and end between
@@ -75,86 +81,48 @@ export class PlayScene extends Phaser.Scene {
         const chosen=this.target;this.target=null;this.round={...this.round,playerX:p.x,playerY:p.y};this.use(chosen);x=0;y=0;
       }else {x=dx/d;y=dy/d;}
     }
+    const previousX=this.round.playerX, previousY=this.round.playerY;
     this.round=stepRound(this.round,x,y,elapsed,ms);
     this.chef.setPosition(this.round.playerX,this.round.playerY);
+    const moving=Math.hypot(this.round.playerX-previousX,this.round.playerY-previousY)>0.2;
+    if(Math.abs(x)>0.1) this.chefArt.setFlipX(x<0);
+    this.chefArt.y=28+(moving&&!this.reducedMotion?Math.sin(now/62)*2.5:0);
     this.paintFood();this.paintGrill();
     this.report.onUpdate(this.round);
     if(isOver(this.round)){this.scene.pause();this.report.onOver(this.round);}
   }
   private letGo(){this.input.keyboard?.resetKeys();this.target=null;this.stick={x:0,y:0};this.lastFrame=null;}
   private drawKitchen(){
-    const key='kitchen-backdrop';
-    if(this.textures.exists(key)){this.add.image(0,0,key).setOrigin(0,0);return;}
-    const g=this.add.graphics();
-    // Warm checkerboard linoleum and a shopfront wall.
-    for(let y=168;y<560;y+=64)for(let x=0;x<1280;x+=64){
-      if((x/64+Math.floor((y-168)/64))%2===0){g.fillStyle(c.tile);g.fillRect(x,y,64,64);}
-    }
-    g.fillStyle(c.floor);g.fillRect(0, 0, 1280,168);
-    g.fillStyle(c.background);g.fillRect(0,0,1280,165);
-    g.fillStyle(c.shadow);g.fillRoundedRect(34,191,1212,145,24);
-    g.fillStyle(c.panel);g.fillRoundedRect(34,174,1212,145,24);
-    for(const station of Object.keys(POSITIONS) as Station[]){
-      const x=POSITIONS[station].x;
-      g.fillStyle(c.shadow);g.fillRoundedRect(x-125,210,250,110,16);
-      g.fillStyle(station==='serve'?c.mint:c.counter);g.fillRoundedRect(x-125,198,250,110,16);
-      g.fillStyle(c.panel);g.fillRoundedRect(x-113,209,226,80,12);
-      if(station==='pantry'){
-        for(let i=0;i<3;i++){
-          g.fillStyle(c.bun);g.fillEllipse(x-69+i*68,241,58,30);
-          g.fillStyle(c.raw);g.fillEllipse(x-69+i*68,259,58,21);
-        }
-      }else if(station==='grill'){
-        g.fillStyle(c.grill);g.fillRoundedRect(x-103,214,206,68,10);
-        g.lineStyle(3,c.steel);for(let i=0;i<8;i++)g.lineBetween(x-84+i*24,220,x-84+i*24,276);
-      }else if(station==='assembly'){
-        g.fillStyle(c.cheese);g.fillRoundedRect(x-98,222,50,50,5);
-        g.fillStyle(c.lettuce);g.fillCircle(x,247,27);
-        g.fillStyle(c.tomato);g.fillCircle(x+77,247,27);
-      }else{
-        g.fillStyle(c.window);g.fillRoundedRect(x-98,217,196,64,10);
-        for(let i=0;i<3;i++){g.fillStyle(c.skin);g.fillCircle(x-60+i*60,243,22);g.fillStyle(c.ink);g.fillCircle(x-66+i*60,238,3);g.fillCircle(x-54+i*60,238,3);}
-      }
-    }
-    g.fillStyle(c.background);g.fillRect(0,559,1280,161);
-    g.fillStyle(c.shadow);g.fillRect(0,551,1280,8);
-    // Bake the static room once; hundreds of vector commands need not be
-    // submitted again at every frame, especially on Retina/software rendering.
-    g.generateTexture(key,1280,720);g.destroy();this.add.image(0,0,key).setOrigin(0,0);
+    // One compressed, static background; no per-frame vector rendering.
+    this.add.image(0,168,'kitchen').setOrigin(0,0).setDisplaySize(1280,391);
+    const trim=this.add.graphics();
+    trim.fillStyle(c.shadow);trim.fillRect(0,164,1280,4);trim.fillRect(0,555,1280,4);
   }
   private drawChef(){
-    const g=this.add.graphics();
-    g.fillStyle(c.shadow,0.65);g.fillEllipse(0,31,84,24);
-    g.fillStyle(c.primary);g.fillRoundedRect(-33,-4,66,47,18);
-    g.fillStyle(c.chef);g.fillRoundedRect(-22,2,44,33,7);
-    g.fillStyle(c.skin);g.fillCircle(0,-23,28);
-    g.fillStyle(c.ink);g.fillCircle(-9,-23,3);g.fillCircle(9,-23,3);
-    g.lineStyle(3,c.ink);g.beginPath();g.arc(0,-19,7,0.3,Math.PI-0.3);g.strokePath();
-    g.fillStyle(c.chef);g.fillRoundedRect(-29,-62,58,29,8);g.fillCircle(-22,-61,17);g.fillCircle(0,-70,20);g.fillCircle(22,-61,17);
-    g.fillStyle(c.apron);g.fillRect(-29,-47,58,7);
-    return this.add.container(this.round.playerX,this.round.playerY,[g,this.food]).setDepth(2);
+    // Keep the landing marker theme-driven and easy to see against detailed art.
+    const marker=this.add.graphics();
+    marker.fillStyle(c.ink,0.42);marker.fillEllipse(0,33,94,24);
+    marker.fillStyle(c.primary);marker.fillEllipse(0,28,88,22);
+    this.chefArt=this.add.image(0,28,'chef').setOrigin(0.5,1);
+    this.chefArt.setScale(134/this.chefArt.height);
+    return this.add.container(this.round.playerX,this.round.playerY,[marker,this.chefArt,this.food]).setDepth(2);
   }
   private paintFood(){
     if(this.lastCarry===this.round.carry)return;
-    this.lastCarry=this.round.carry;const g=this.food;g.clear();
-    if(this.round.carry==='empty')return;
-    const x=45,y=11;
-    g.fillStyle(c.panel);g.fillEllipse(x,y+13,49,19);
-    if(this.round.carry==='raw'||this.round.carry==='cooked'){
-      g.fillStyle(this.round.carry==='raw'?c.raw:c.patty);g.fillEllipse(x,y,44,26);
-    }else{
-      g.fillStyle(c.bun);g.fillRoundedRect(x-22,y+2,44,15,6);
-      g.fillStyle(c.patty);g.fillRoundedRect(x-24,y-7,48,12,5);
-      if(this.round.carry!=='classic'){g.fillStyle(c.cheese);g.fillRect(x-23,y-10,46,6);}
-      if(this.round.carry==='deluxe'){g.fillStyle(c.lettuce);g.fillRoundedRect(x-24,y-17,48,7,3);}
-      g.fillStyle(c.bun);g.fillRoundedRect(x-22,y-28,44,16,8);
-    }
+    this.lastCarry=this.round.carry;
+    if(this.round.carry==='empty'){this.food.setVisible(false);return;}
+    this.food.setTexture(this.round.carry).setVisible(true);
+    this.food.setScale(59/Math.max(this.food.width,this.food.height));
   }
   private paintGrill(){
     if(this.lastGrill===this.round.grill)return;
-    this.lastGrill=this.round.grill;const g=this.grillArt;g.clear();
-    if(this.round.grill==='empty')return;
-    g.fillStyle(this.round.grill==='burnt'?c.ink:this.round.grill==='cooking'?c.raw:c.patty);g.fillEllipse(490,246,68,40);
-    if(this.round.grill==='ready'){g.lineStyle(6,c.highlight);g.strokeCircle(490,246,42);}
+    this.lastGrill=this.round.grill;this.grillArt.clear();
+    if(this.round.grill==='empty'){this.grillFood.setVisible(false);return;}
+    const key=this.round.grill==='cooking'?'raw':this.round.grill==='ready'?'cooked':'burnt';
+    this.grillFood.setTexture(key).setVisible(true);
+    this.grillFood.setScale(76/this.grillFood.width);
+    if(this.round.grill==='ready'){
+      this.grillArt.lineStyle(6,c.highlight);this.grillArt.strokeEllipse(490,280,90,64);
+    }
   }
 }
