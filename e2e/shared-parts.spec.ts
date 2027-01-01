@@ -208,7 +208,7 @@ test.describe('reading aloud', () => {
     await settled(page);
 
     await named(page, words.pause).click();
-    await named(page, 'Read aloud').click();
+    await page.getByRole('dialog',{name:words.paused}).getByRole('button',{name:'Read aloud',exact:true}).click();
     expect(await spoken(page)).toContain(words.paused);
     await named(page, words.carryOn).click();
     expect(await spoken(page)).toBe('(stopped)');
