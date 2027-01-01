@@ -1,0 +1,62 @@
+{
+  "style": "Detailed warm illustrative caf\u00e9, elevated 2.5D",
+  "budgetBytes": 1048576,
+  "files": [
+    {
+      "file": "burnt.webp",
+      "purpose": "Food state: burnt",
+      "source": "Original image-generated art commissioned for Van Kitchen (OpenAI ImageGen, 2027-01-01); cropped/resized/WebP encoded for runtime",
+      "rights": "Original generated output; no third-party reference assets used",
+      "transparent": true
+    },
+    {
+      "file": "cheese.webp",
+      "purpose": "Food state: cheese",
+      "source": "Original image-generated art commissioned for Van Kitchen (OpenAI ImageGen, 2027-01-01); cropped/resized/WebP encoded for runtime",
+      "rights": "Original generated output; no third-party reference assets used",
+      "transparent": true
+    },
+    {
+      "file": "chef.webp",
+      "purpose": "Transparent chef sprite",
+      "source": "Original image-generated art commissioned for Van Kitchen (OpenAI ImageGen, 2027-01-01); cropped/resized/WebP encoded for runtime",
+      "rights": "Original generated output; no third-party reference assets used",
+      "transparent": true
+    },
+    {
+      "file": "classic.webp",
+      "purpose": "Food state: classic",
+      "source": "Original image-generated art commissioned for Van Kitchen (OpenAI ImageGen, 2027-01-01); cropped/resized/WebP encoded for runtime",
+      "rights": "Original generated output; no third-party reference assets used",
+      "transparent": true
+    },
+    {
+      "file": "cooked.webp",
+      "purpose": "Food state: cooked",
+      "source": "Original image-generated art commissioned for Van Kitchen (OpenAI ImageGen, 2027-01-01); cropped/resized/WebP encoded for runtime",
+      "rights": "Original generated output; no third-party reference assets used",
+      "transparent": true
+    },
+    {
+      "file": "deluxe.webp",
+      "purpose": "Food state: deluxe",
+      "source": "Original image-generated art commissioned for Van Kitchen (OpenAI ImageGen, 2027-01-01); cropped/resized/WebP encoded for runtime",
+      "rights": "Original generated output; no third-party reference assets used",
+      "transparent": true
+    },
+    {
+      "file": "kitchen.webp",
+      "purpose": "Panoramic static environment",
+      "source": "Original image-generated art commissioned for Van Kitchen (OpenAI ImageGen, 2027-01-01); cropped/resized/WebP encoded for runtime",
+      "rights": "Original generated output; no third-party reference assets used",
+      "transparent": false
+    },
+    {
+      "file": "raw.webp",
+      "purpose": "Food state: raw",
+      "source": "Original image-generated art commissioned for Van Kitchen (OpenAI ImageGen, 2027-01-01); cropped/resized/WebP encoded for runtime",
+      "rights": "Original generated output; no third-party reference assets used",
+      "transparent": true
+    }
+  ]
+}

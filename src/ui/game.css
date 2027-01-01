@@ -1,10 +1,11 @@
 .title-screen,.end-screen{
-  position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:13px;
+  position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;
   background:var(--color-background);color:var(--color-panel);text-align:center;
 }
-.title-screen h1{font-size:calc(var(--font-size-title)*0.8);line-height:1;margin:0;}
+.title-screen{background-image:linear-gradient(color-mix(in srgb,var(--color-background) 77%,transparent),color-mix(in srgb,var(--color-background) 92%,transparent)),url(../assets/art/kitchen.webp);background-size:cover;background-position:center;}
+.title-screen h1{letter-spacing:-0.035em;font-size:calc(var(--font-size-title)*0.8);line-height:1;margin:0;}
 .title-screen p{margin:0}
-.burger-logo{font-size:calc(var(--font-size-title)*0.78);line-height:1;}
+.burger-logo{width:112px;height:100px;object-fit:contain;filter:drop-shadow(0 7px 5px var(--color-background));}
 .title-screen .small{font-size:var(--font-size-small)}
 .title-screen .button-go{min-width:300px;min-height:94px}
 .title-screen .best,.title-screen .bank{color:var(--color-highlight);font-weight:600;font-size:var(--font-size-small)}
@@ -16,13 +17,14 @@
 .hud{position:absolute;inset:24px 132px auto 24px;display:flex;align-items:center;gap:22px;color:var(--color-panel)}
 .hud .progress{max-width:390px;flex:1}
 .hud .clock{font-size:var(--font-size-small);min-width:75px;text-align:center}
-.ticket{position:absolute;top:106px;left:275px;width:730px;height:56px;display:flex;align-items:center;gap:18px;color:var(--color-panel)}
+.ticket{position:absolute;top:106px;left:275px;width:730px;height:56px;display:flex;align-items:center;gap:12px;color:var(--color-panel)}
 .ticket p{margin:0}
 .ticket-label{font-size:var(--font-size-small);color:var(--color-highlight)}
-.ticket-recipe{font-size:calc(var(--font-size-body)*0.93);white-space:nowrap}
+.ticket-art{width:48px;height:45px;object-fit:contain;flex:none;}
+.ticket-recipe{font-size:calc(var(--font-size-body)*0.93);white-space:nowrap;font-weight:650;}
 .ticket .progress{flex:1}
 .stations{position:absolute;top:314px;left:66px;right:66px;display:grid;grid-template-columns:repeat(4,1fr);gap:62px}
-.stations .button{min-height:80px;padding:0 8px;font-size:calc(var(--font-size-button)*0.82);white-space:nowrap}
+.stations .button{min-height:80px;padding:0 8px;border:2px solid color-mix(in srgb,var(--color-highlight) 50%,var(--color-primary));;font-size:calc(var(--font-size-button)*0.82);white-space:nowrap}
 .controls{position:absolute;bottom:14px;left:24px;right:24px;display:flex;align-items:center;gap:25px;color:var(--color-panel)}
 .controls .joystick{width:132px;height:132px;flex:none}
 .controls .messages{flex:1;min-width:0;display:grid;gap:6px}

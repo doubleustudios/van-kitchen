@@ -17,7 +17,8 @@
     "e2e": "npm run build && npm run build:e2e && playwright test",
     "sounds": "node scripts/make-sounds.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "new-game": "node scripts/new-game.mjs"
+    "new-game": "node scripts/new-game.mjs",
+    "art:check": "node scripts/check-art.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "5.3.1",

@@ -1,6 +1,5 @@
 import type { Carry, Feedback, Grill, Recipe, Station } from '../logic/kitchen.ts';
 export const recipeNames: Record<Recipe,string> = {classic:'Classic burger',cheese:'Cheeseburger',deluxe:'Deluxe burger'};
-export const recipeIcons: Record<Recipe,string> = {classic:'🍔',cheese:'🍔 🧀',deluxe:'🍔 🧀 🥬'};
 export const stationNames: Record<Station,string> = {pantry:'1. Pantry',grill:'2. Grill',assembly:'3. Build',serve:'4. Serve'};
 export const carryNames:Record<Carry,string> = {empty:'Empty hands',raw:'Raw patty',cooked:'Cooked patty',...recipeNames};
 export const grillNames:Record<Grill,string> = {empty:'Grill empty',cooking:'Cooking…',ready:'Ready! Collect it',burnt:'Oops! Clear the grill'};

@@ -13,15 +13,15 @@ export const theme = {
     /** Panels, and text on top of dark or coloured areas. */
     panel: '#fffaf0',
     /** The main button on a screen, and the player. */
-    primary: '#a3422a',
+    primary: '#853c26',
     /** Start, carry on, correct. */
-    go: '#286842',
+    go: '#24583d',
     /** Stop, leave. */
     stop: '#b8323e',
     /** Things to collect, progress, and the keyboard-focus ring. */
     highlight: '#ffd45e',
     /** Behind the menus. Light words sit on it, so it stays dark. */
-    background: '#42241c',
+    background: '#2b221d',
     floor: '#f4d7a7', tile: '#fbe8c8', shadow: '#c49364',
     counter: '#ef9771', steel: '#adbfc0', grill: '#465053',
     bun: '#f6b756', patty: '#82503a', raw: '#e89589',
@@ -30,12 +30,12 @@ export const theme = {
     mint: '#b8d8bd', window: '#7dc2c4',
   },
   font: {
-    family: "'Fredoka Variable', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif",
+    family: "system-ui, 'Segoe UI', sans-serif",
     /** Pixels when the game is shown at 1280x720. */
-    sizes: { small: 24, body: 32, button: 36, title: 104 },
+    sizes: { small: 24, body: 32, button: 36, title: 92 },
   },
   /** Corner radius of buttons and panels, in pixels. */
-  radius: 28,
+  radius: 14,
   motion: {
     /** How long a button takes to press in or spring back. */
     pressMs: 110,
