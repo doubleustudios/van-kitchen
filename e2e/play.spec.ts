@@ -31,6 +31,7 @@ test('can complete a real order with only a mouse, then restart', async ({page,s
 });
 
 test('all recipes work, correct orders pay, upgrades persist',async({page,site})=>{
+  test.setTimeout(120_000); // one 90-second shift plus results/reload; in-game deadline unchanged.
   await openAndPlay(page,site);
   for(let i=0;i<3;i++){await mouseBurger(page,i);await expect.poll(async()=>(await round(page)).score).toBe(i+1);}
   await mouseBurger(page);
@@ -47,15 +48,23 @@ test('keyboard movement and E completes an order; pause releases held input',asy
   await page.goto(site.url('my-game'));await expect(named(page,words.play)).toBeFocused();
   await page.keyboard.press('Enter');await expect(named(page,words.pause)).toBeVisible();await settled(page);
   await page.keyboard.press('e');await expect.poll(async()=>(await round(page)).carry).toBe('raw');
-  async function rightTo(x:number){
-    await page.keyboard.down('ArrowRight');await expect.poll(async()=>(await round(page)).playerX).toBeGreaterThan(x-60);
-    await page.keyboard.up('ArrowRight');
-    // The game's accessible station buttons are also keyboard actionable.
+  async function moveTo(x:number){
+    // Drive with actual short key presses and read the player's position
+    // after each. A held key plus network polling can overshoot by more
+    // than the interaction radius before Playwright can release it.
+    for(let attempt=0;attempt<30;attempt++){
+      const dx=x-(await round(page)).playerX;
+      if(Math.abs(dx)<=35)return;
+      await page.keyboard.press(dx>0?'ArrowRight':'ArrowLeft',{
+        delay:Math.min(220,Math.max(65,Math.abs(dx)/390*1000)),
+      });
+    }
+    expect(Math.abs(x-(await round(page)).playerX)).toBeLessThanOrEqual(35);
   }
-  await rightTo(490);await page.keyboard.press('e');await expect.poll(async()=>(await round(page)).grill).toBe('ready');
+  await moveTo(490);await page.keyboard.press('e');await expect.poll(async()=>(await round(page)).grill).toBe('ready');
   await page.keyboard.press('e');await expect.poll(async()=>(await round(page)).carry).toBe('cooked');
-  await rightTo(790);await page.keyboard.press('e');await expect.poll(async()=>(await round(page)).carry).toBe('classic');
-  await rightTo(1090);await page.keyboard.press('e');await expect.poll(async()=>(await round(page)).score).toBe(1);
+  await moveTo(790);await page.keyboard.press('e');await expect.poll(async()=>(await round(page)).carry).toBe('classic');
+  await moveTo(1090);await page.keyboard.press('e');await expect.poll(async()=>(await round(page)).score).toBe(1);
   await page.keyboard.down('ArrowLeft');await page.keyboard.press('Escape');await expect(page.getByRole('dialog',{name:words.paused})).toBeVisible();
   await page.keyboard.up('ArrowLeft');await page.keyboard.press('Enter');await expect.poll(()=>isPaused(page)).toBe(false);
   const {playerX}=await round(page);await page.waitForTimeout(200);expect((await round(page)).playerX).toBe(playerX);

@@ -21,7 +21,7 @@ const kit=createKit({config:gameConfig,theme,sounds,save:progressSave,
   onResume:()=>{if(playing)game?.scene.resume(PLAY);}
 });
 const {screens,dialogs,readAloud,save,sound}=kit;
-game=await createPhaserGame({stage:kit.stage,width:gameConfig.width,height:gameConfig.height,backgroundColor:theme.colors.background,scenes:{[PLAY]:PlayScene}});
+game=await createPhaserGame({stage:kit.stage,width:gameConfig.width,height:gameConfig.height,backgroundColor:theme.colors.background,renderer:'canvas',scenes:{[PLAY]:PlayScene}});
 const scene=()=>game!.scene.getScene(PLAY) as PlayScene;
 function showTitle(){
   screens.show(()=>{

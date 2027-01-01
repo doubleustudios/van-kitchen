@@ -6,6 +6,8 @@ export interface PhaserGameOptions {
   width: number;
   height: number;
   backgroundColor: string;
+  /** Optional Canvas renderer for games made of simple 2D art. */
+  renderer?: 'canvas' | 'auto';
   /** Scenes by name. Start one with `game.scene.start('name', data)`. */
   scenes: Record<string, Phaser.Types.Scenes.SceneType>;
 }
@@ -18,7 +20,7 @@ export interface PhaserGameOptions {
 export function createPhaserGame(options: PhaserGameOptions): Promise<Phaser.Game> {
   const { stage } = options;
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: options.renderer === 'canvas' ? Phaser.CANVAS : Phaser.AUTO,
     parent: stage.canvasHost,
     width: stage.fit.pixelWidth,
     height: stage.fit.pixelHeight,

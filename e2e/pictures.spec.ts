@@ -5,6 +5,7 @@ import { expect, named, openAndPlay, settled, test } from './site.ts';
 // Not a check: pictures of every screen, to look at in test-results/pictures.
 test.use({ deviceScaleFactor: 2 });
 test('pictures of every screen', async ({ page, site }) => {
+  test.setTimeout(120_000); // five high-resolution captures, not gameplay timing
   const picture = (name: string) => page.screenshot({ path: `test-results/pictures/${name}.png`, scale: 'css' });
   await page.goto(site.url('my-game'));
   await expect(named(page, words.play)).toBeVisible();
