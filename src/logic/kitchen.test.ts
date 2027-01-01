@@ -39,6 +39,13 @@ describe('kitchen',()=>{
     expect(cookTime(startRound(2))).toBeLessThan(cookTime(r));
     expect(stepRound(startRound(0,1),1,0,100).playerX).toBeGreaterThan(stepRound(r,1,0,100).playerX);
   });
+  it('cooking clock advances at low frame rates without teleporting movement',()=>{
+    const r=at(at(startRound(),'pantry'),'grill');
+    const next=stepRound(r,1,0,1000,100);
+    expect(next.grillMs).toBe(1000);
+    expect(next.timeLeftMs).toBe(RULES.roundMs-1000);
+    expect(next.playerX-r.playerX).toBeCloseTo(39);
+  });
   it('a reasonable player can reach the goal inside a shift',()=>{
     let r=startRound();
     for(let i=0;i<4;i++){

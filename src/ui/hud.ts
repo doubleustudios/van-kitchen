@@ -29,9 +29,13 @@ export function hud(options:{
   const onKey=(event:KeyboardEvent)=>{if(!event.repeat&&(event.key==='Escape'||event.key.toLowerCase()==='p'))options.onPause();};
   window.addEventListener('keydown',onKey);
   const say=(el:HTMLElement,value:string)=>{if(el.textContent!==value)el.textContent=value;};
+  let lastTime=-1,lastPatience=-1;
   return {element:section,release:stick.release,
     update:r=>{
-      score.set(r.score);time.set(r.timeLeftMs/RULES.roundMs);patience.set(r.patienceMs/RULES.orderMs);
+      score.set(r.score);
+      const timeBucket=Math.round(r.timeLeftMs/100),patienceBucket=Math.round(r.patienceMs/100);
+      if(timeBucket!==lastTime){time.set(r.timeLeftMs/RULES.roundMs);lastTime=timeBucket;}
+      if(patienceBucket!==lastPatience){patience.set(r.patienceMs/RULES.orderMs);lastPatience=patienceBucket;}
       say(clock,words.timer(Math.ceil(r.timeLeftMs/1000)));say(recipe,`${recipeIcons[r.recipe]}  ${recipeNames[r.recipe]}`);
       say(carried,words.holding(r.carry));say(grill,grillNames[r.grill]);say(feedback,feedbackWords[r.feedback]);
     },

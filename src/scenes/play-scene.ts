@@ -22,9 +22,10 @@ export class PlayScene extends Phaser.Scene {
   private stick={x:0,y:0};
   private lastCarry='';
   private lastGrill='';
+  private lastFrame: number | null = null;
   init(events:PlayEvents){
     this.report=events; this.round=startRound(events.grillLevel,events.speedLevel);
-    this.target=null; this.stick={x:0,y:0}; this.lastCarry=''; this.lastGrill='';
+    this.target=null; this.stick={x:0,y:0}; this.lastCarry=''; this.lastGrill=''; this.lastFrame=null;
   }
   create(){
     useGameUnits(this);
@@ -55,28 +56,35 @@ export class PlayScene extends Phaser.Scene {
     let x=Number(this.keys.RIGHT.isDown||this.keys.D.isDown)-Number(this.keys.LEFT.isDown||this.keys.A.isDown);
     let y=Number(this.keys.DOWN.isDown||this.keys.S.isDown)-Number(this.keys.UP.isDown||this.keys.W.isDown);
     if(x||y){this.target=null;}else{x=this.stick.x;y=this.stick.y;}
-    const ms=Math.min(50,delta);
+    // Use actual active elapsed time for game clocks. Limit movement separately.
+    const now=performance.now();
+    const elapsed=this.lastFrame===null?Math.min(delta,100):Math.min(1000,Math.max(0,now-this.lastFrame));
+    this.lastFrame=now;
+    const ms=Math.min(100,elapsed);
     if(this.target){
       const p=POSITIONS[this.target], dx=p.x-this.round.playerX, dy=p.y-this.round.playerY;
       const d=Math.hypot(dx,dy), travel=(RULES.speed+65*this.round.speedLevel)*ms/1000;
       if(d<=Math.max(12,travel)){
-        const chosen=this.target;this.target=null;this.use(chosen);x=0;y=0;
+        const chosen=this.target;this.target=null;this.round={...this.round,playerX:p.x,playerY:p.y};this.use(chosen);x=0;y=0;
       }else {x=dx/d;y=dy/d;}
     }
     if(Phaser.Input.Keyboard.JustDown(this.keys.E))this.useNearest();
-    this.round=stepRound(this.round,x,y,ms);
+    this.round=stepRound(this.round,x,y,elapsed,ms);
     this.chef.setPosition(this.round.playerX,this.round.playerY);
     this.paintFood();this.paintGrill();
     this.report.onUpdate(this.round);
     if(isOver(this.round)){this.scene.pause();this.report.onOver(this.round);}
   }
-  private letGo(){this.input.keyboard?.resetKeys();this.target=null;this.stick={x:0,y:0};}
+  private letGo(){this.input.keyboard?.resetKeys();this.target=null;this.stick={x:0,y:0};this.lastFrame=null;}
   private drawKitchen(){
+    const key='kitchen-backdrop';
+    if(this.textures.exists(key)){this.add.image(0,0,key).setOrigin(0,0);return;}
     const g=this.add.graphics();
     // Warm checkerboard linoleum and a shopfront wall.
     for(let y=168;y<560;y+=64)for(let x=0;x<1280;x+=64){
       if((x/64+Math.floor((y-168)/64))%2===0){g.fillStyle(c.tile);g.fillRect(x,y,64,64);}
     }
+    g.fillStyle(c.floor);g.fillRect(0, 0, 1280,168);
     g.fillStyle(c.background);g.fillRect(0,0,1280,165);
     g.fillStyle(c.shadow);g.fillRoundedRect(34,191,1212,145,24);
     g.fillStyle(c.panel);g.fillRoundedRect(34,174,1212,145,24);
@@ -104,6 +112,9 @@ export class PlayScene extends Phaser.Scene {
     }
     g.fillStyle(c.background);g.fillRect(0,559,1280,161);
     g.fillStyle(c.shadow);g.fillRect(0,551,1280,8);
+    // Bake the static room once; hundreds of vector commands need not be
+    // submitted again at every frame, especially on Retina/software rendering.
+    g.generateTexture(key,1280,720);g.destroy();this.add.image(0,0,key).setOrigin(0,0);
   }
   private drawChef(){
     const g=this.add.graphics();

@@ -32,14 +32,15 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 const nextOrder = (r: Round): Round => ({
   ...r, orderIndex: r.orderIndex + 1, recipe: RECIPES[(r.orderIndex + 1) % RECIPES.length]!, patienceMs: RULES.orderMs,
 });
-export function stepRound(r: Round, x: number, y: number, ms: number): Round {
+export function stepRound(r: Round, x: number, y: number, ms: number, movementMs = ms): Round {
   if (isOver(r)) return r;
   const elapsed = Math.min(Math.max(0, ms), r.timeLeftMs);
+  const movement = Math.min(elapsed, Math.max(0,movementMs));
   const length = Math.max(1, Math.hypot(x,y));
   const speed = RULES.speed + r.speedLevel * 65;
   let next: Round = { ...r,
-    playerX: clamp(r.playerX + x / length * speed * elapsed / 1000, 80, 1200),
-    playerY: clamp(r.playerY + y / length * speed * elapsed / 1000, 448, 548),
+    playerX: clamp(r.playerX + x / length * speed * movement / 1000, 80, 1200),
+    playerY: clamp(r.playerY + y / length * speed * movement / 1000, 448, 548),
     timeLeftMs: r.timeLeftMs - elapsed, patienceMs: Math.max(0, r.patienceMs - elapsed),
   };
   if (r.grill === 'cooking' || r.grill === 'ready') {

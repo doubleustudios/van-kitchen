@@ -55,7 +55,7 @@ function showEnd(r:Round){
   save.update(p=>addRound(p,r.score,r.coins));
   const ending={won:hasWon(r.score),score:r.score,coins:r.coins,tips:r.tips,newBest,kept:save.kept};
   sound.play(ending.won?'win':'tryAgain');
-  screens.show(()=>{screen=null;return endScreen(ending,{readAloud,onPlayAgain:showPlay,onHome:showTitle});});
+  screens.show(()=>{screen=null;game!.scene.stop(PLAY);return endScreen(ending,{readAloud,onPlayAgain:showPlay,onHome:showTitle});});
 }
 showTitle();keepOffline();
 if(import.meta.env.DEV||import.meta.env.MODE==='e2e')Object.assign(window,{__test:{kit,game}});
