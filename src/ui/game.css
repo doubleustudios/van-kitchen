@@ -23,7 +23,7 @@
 .ticket-art{width:48px;height:45px;object-fit:contain;flex:none;}
 .ticket-recipe{font-size:calc(var(--font-size-body)*0.93);white-space:nowrap;font-weight:650;}
 .ticket .progress{flex:1}
-.stations{position:absolute;top:314px;left:66px;right:66px;display:grid;grid-template-columns:repeat(4,1fr);gap:62px}
+.stations{position:absolute;top:174px;left:66px;right:66px;display:grid;grid-template-columns:repeat(4,1fr);gap:62px}
 .stations .button{min-height:80px;padding:0 8px;border:2px solid color-mix(in srgb,var(--color-highlight) 50%,var(--color-primary));;font-size:calc(var(--font-size-button)*0.82);white-space:nowrap}
 .controls{position:absolute;bottom:14px;left:24px;right:24px;display:flex;align-items:center;gap:25px;color:var(--color-panel)}
 .controls .joystick{width:132px;height:132px;flex:none}
