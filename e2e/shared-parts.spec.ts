@@ -154,6 +154,10 @@ test.describe('changing screens', () => {
 
   test('fades for the time in the theme, and a double tap starts one change', async ({ page, site }) => {
     await page.goto(site.url('my-game'));
+    // Wait for the initial screen (including the decoded artwork) before
+    // observing transitions; initial title construction is not a transition.
+    await expect(named(page, words.play)).toBeVisible();
+    await settled(page);
     await watch(page);
     await named(page, words.play).dblclick();
     await expect.poll(async () => (await log(page)).times.length).toBe(2);
@@ -169,6 +173,10 @@ test.describe('changing screens', () => {
   test('does not fade or move when the player asked for less movement', async ({ page, site }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(site.url('my-game'));
+    // Wait for the initial screen (including the decoded artwork) before
+    // observing transitions; initial title construction is not a transition.
+    await expect(named(page, words.play)).toBeVisible();
+    await settled(page);
     await watch(page);
     await named(page, words.play).click();
     await expect(named(page, words.pause)).toBeVisible();
